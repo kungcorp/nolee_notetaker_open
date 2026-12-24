@@ -78,6 +78,15 @@ For private sync, have your agent prepare a private repository first. Check the 
 
 For another summary service, change the HTTPS base, model and key together. The app appends `/chat/completions`. Clear LLM_REASONING_EFFORT if unsupported. SUMMARY_PROMPT changes the writing instructions. Preserve the JSON schema in AiClient. For [Moonshot mainland](https://platform.kimi.com/console/api-keys), set the base to `https://api.moonshot.cn/v1`, model to `kimi-k3.1-pro` and effort to `low`. Check pricing and availability for your account. A chat or coding subscription does not automatically grant API credit.
 
+## Quick start
+
+- **Record manually.** With Auto record off, tap the center of the watch face once to start and again to stop. A single press of the physical side button also starts or stops recording.
+- **Open Settings.** From the watch face, rest a finger on the physical camera lid for about two seconds. This works while docked too. Holding the screen is a separate gesture for Talk.
+- **Record automatically.** In Settings, scroll down to **Capture behaviour → Auto record** (录音设置 → 自动录音). When enabled, speech starts a recording and sustained silence ends it. Turn it off to use manual recording again.
+- **Review a note.** Open **Settings → Recordings** (设置 → 录音), choose a recording and tap **Play audio** (播放录音). Once AI processing finishes, you can read the summary and transcript there too.
+
+If you connected private notes to your agent, try asking “What did we decide in my meeting yesterday afternoon, and what do I still need to do?”
+
 ## Watch layout and controls
 
 Choose 0°, 90°, 180° or 270° in Settings. Colors applies throughout Notetaker, including the listening glow. Under Settings → Language (设置 → 语言), choose English or 简体中文. The preference applies immediately and persists across launches. The switch changes the interface, including note headings on screen. It preserves recorded content, saved Markdown, remote paths and the language of AI output. Double press the side button to invert the palette. The sun and moon represent local clock time. Back closes an answer or moves up in Settings. On the face it stays in Notetaker. Settings → Exit kiosk asks Nolee Launcher to end an active session or opens Launcher directly when unlocked. Registering HOME does not start a kiosk session.
