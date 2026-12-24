@@ -4,7 +4,7 @@ Record on a Nolee DevKit Ultra and keep the audio locally. The standard setup tr
 
 ## Give your coding agent this prompt
 
-> Read AGENTS.md and README.md. Build the debug app and set up Notetaker Open alongside my other apps. Check offline playback, then help me choose speech and summary providers and where to save my notes. Open the private setup form for me. Never ask for keys in chat. Help me check playback, export and one short sample note. Leave my launcher and other apps alone.
+> Read AGENTS.md and README.md. Build the debug app and set up Notetaker Open alongside my other apps. Help me choose speech and summary providers and where to save my notes. Open the local setup form before asking me to record anything. Never ask for keys in chat. Then use one test recording to check playback, AI notes and any enabled sync. Leave my launcher and other apps alone.
 
 ## Local installation
 
@@ -41,11 +41,11 @@ python setup/setup.py install
 
 For a separate installation, add `-PonboardingTest` immediately after gradlew or gradlew.bat in the build command and append `--onboarding-test` to **every** setup/setup.py command including check, install, configure and export. Open **Notetaker Onboarding** (ai.nolee.notetaker.open.onboarding.debug). A different computer normally signs debug builds with a different key. Keep the original install and its data. Use the isolated target on a shared device. If it is already installed, check with the owner before updating it. A locked kiosk can prevent switching apps. Ask the owner to exit it for this test and leave the default launcher unchanged.
 
-### First recording
+### Configure before the first recording
 
-Open the installed app and allow microphone access. Tap the center to start and again to stop. After checking offline playback, turn off Auto Record and use `python setup/setup.py configure` from this folder, with the same target as install. Configuration replaces all provider settings and may process pending audio. Use only synthetic test phrases until you have chosen the services.
+Choose providers and a private notes destination or local storage. Open the setup form with `python setup/setup.py configure` from this folder, with the same target as install. For GitHub sync, follow the private vault instructions below to prefill the repository. Stop recording and turn off Auto Record before applying. Configuration replaces all provider settings and may process pending audio. Skip this step for offline-only recording.
 
-Record a short phrase with permission. Stop and wait for local compression. In **Settings → Recordings**, select a session to listen to its audio and read the Markdown. Playback continues across segments. To export completed audio and notes, use the following command with a new path outside the checkout.
+After setup, open the app and allow microphone access. Tap the center, say a short fictional decision and a follow-up task, then tap again to stop. Wait for local compression. In **Settings → Recordings**, select a session to listen to its audio and read the Markdown. Playback continues across segments. To export completed audio and notes, use the following command with a new path outside the checkout.
 
 ```powershell
 python setup/setup.py export --out "$HOME/notes-backup.tar"
