@@ -36,7 +36,7 @@ object NotetakerPreferences {
         RuntimeState.voice.value = voice(context)
         RuntimeState.rotation.value = ScreenRotation.fromStored(prefs.getString(HOME_SCREEN, null))
         RuntimeState.theme.value = FaceTheme.entries.firstOrNull { it.name == prefs.getString("theme",null) }
-            ?: if (prefs.getBoolean(WATCH_DARK,true)) FaceTheme.INK else FaceTheme.PAPER
+            ?: if (prefs.getBoolean(WATCH_DARK, false)) FaceTheme.INK else FaceTheme.PAPER
         RuntimeState.inverted.value = prefs.getBoolean("inverted",false)
         RuntimeState.talkEnabled.value = prefs.getBoolean("talk_enabled",ProviderConfig.talk)
     }

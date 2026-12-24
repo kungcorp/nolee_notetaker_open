@@ -25,7 +25,7 @@ object RuntimeState {
     val voice = MutableStateFlow("Serena")
     val autoRecordEnabled = MutableStateFlow(false)
     val rotation = MutableStateFlow(ScreenRotation.UPRIGHT)
-    val theme = MutableStateFlow(ai.nolee.notetaker.ui.FaceTheme.INK)
+    val theme = MutableStateFlow(ai.nolee.notetaker.ui.FaceTheme.PAPER)
     val inverted = MutableStateFlow(false)
     val talkEnabled = MutableStateFlow(false)
     val settingsOpen = MutableStateFlow(false)
