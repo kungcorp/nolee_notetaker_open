@@ -45,6 +45,10 @@ For a separate installation, add `-PonboardingTest` immediately after gradlew or
 
 Choose providers and a private notes destination or local storage. Open the setup form with `python setup/setup.py configure` from this folder, with the same target as install. For GitHub sync, follow the private vault instructions below to prefill the repository. Stop recording and turn off Auto Record before applying. Configuration replaces all provider settings and may process pending audio. Skip this step for offline-only recording.
 
+**On macOS**, ask your agent to open the setup form as a standalone app or in a separate Terminal window. Keep that window open while creating keys. A form launched inside an agent session can close when the agent finishes its turn. Wait for **Encrypted settings imported** after clicking **Apply and restart**.
+
+If the form closes before you apply, ask the agent to reopen just the form in an independent window with the same device and repository. Re-enter your keys locally. You can keep the installed app and private repository. If you encounter this on Windows or Linux, try the same steps from a separate desktop terminal.
+
 After setup, open the app and allow microphone access. Tap the center, say a short fictional decision and a follow-up task, then tap again to stop. Wait for local compression. In **Settings → Recordings**, select a session to listen to its audio and read the Markdown. Playback continues across segments. To export completed audio and notes, use the following command with a new path outside the checkout.
 
 ```powershell
