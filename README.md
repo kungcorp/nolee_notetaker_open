@@ -1,10 +1,10 @@
 # Nolee Notetaker Open
 
-Record on a Nolee DevKit Ultra and keep the audio locally. Add transcription, summaries or private Markdown sync when you want them. No account is needed for the recorder.
+Record on a Nolee DevKit Ultra and keep the audio locally. The standard setup transcribes recordings and summarizes them with AI. Enable private Markdown sync for agent recall. No account is needed for the recorder.
 
 ## Give your coding agent this prompt
 
-> Read AGENTS.md and README.md. Build the debug app and set up Notetaker Open alongside my other apps. Start offline. Ask me which providers I want, then open the private setup form for me. Never ask for keys in chat. Help me check playback, export and one short sample note. Leave my launcher and other apps alone.
+> Read AGENTS.md and README.md. Build the debug app and set up Notetaker Open alongside my other apps. Check offline playback, then help me choose speech and summary providers and where to save my notes. Open the private setup form for me. Never ask for keys in chat. Help me check playback, export and one short sample note. Leave my launcher and other apps alone.
 
 ## Local installation
 
@@ -25,7 +25,7 @@ sh gradlew :app:testDebugUnitTest :app:assembleDebug
 python3 setup/setup.py install
 ```
 
-Use python3 in place of python throughout this guide on macOS. If Tk is missing, use a Python distribution with Tk before opening the optional configuration window. Connect the DevKit over USB for installation and provisioning.
+Use python3 in place of python throughout this guide on macOS. If Tk is missing, use a Python distribution with Tk before opening the configuration window. Connect the DevKit over USB for installation and provisioning.
 
 ### Windows
 
@@ -43,7 +43,7 @@ For a separate installation, add `-PonboardingTest` immediately after gradlew or
 
 ### First recording
 
-Open the installed app and allow microphone access. Tap the center to start and again to stop. For cloud processing later, turn off Auto Record and use `python setup/setup.py configure` from this folder, with the same target as install. Configuration replaces all provider settings and may process pending audio. Use only synthetic test phrases until you have chosen the services.
+Open the installed app and allow microphone access. Tap the center to start and again to stop. After checking offline playback, turn off Auto Record and use `python setup/setup.py configure` from this folder, with the same target as install. Configuration replaces all provider settings and may process pending audio. Use only synthetic test phrases until you have chosen the services.
 
 Record a short phrase with permission. Stop and wait for local compression. In **Settings → Recordings**, select a session to listen to its audio and read the Markdown. Playback continues across segments. To export completed audio and notes, use the following command with a new path outside the checkout.
 
@@ -53,13 +53,19 @@ python setup/setup.py export --out "$HOME/notes-backup.tar"
 
 The tar contains sensitive, unencrypted audio, labels and transcripts. Keep it private. A local delete leaves backups, remote history and separately enrolled voiceprints intact.
 
-## Optional providers
+## Set up transcription and summaries
+
+Use **Create key** beside [Doubao](https://console.volcengine.com/speech/new/setting/apikeys?projectName=default) and [DeepSeek](https://platform.deepseek.com/api_keys). Each button opens the provider in your browser. Paste keys only into the masked local fields. The standard AI setup needs both keys. Recording and playback still work offline.
+
+For private sync, have your agent prepare a private repository first. Check the destination in the form and use **Create token** to open GitHub. Limit access to that repository with Contents read/write. Leave sync off to keep notes on the device.
+
+**Advanced Settings** contains resource and hotword IDs, custom speech and summary services, model and prompt overrides, GitHub destination and retention, Voice ID and Talk. Changing a provider URL clears its key. Return to setup to test and apply.
 
 [.env.example](.env.example) lists fields and defaults. It contains no real keys. The form uses it as a template and does not read a private .env file. **Apply replaces the entire configuration**, restarts Open and may resume pending work. Enter all desired keys together. Applying with empty keys disables all integrations. Revoke unused credentials at the provider too.
 
 | Feature | Setup | Data sent |
 | --- | --- | --- |
-| Speech | Enable Flash file recognition in [Volcengine](https://console.volcengine.com/speech/). Enter a dedicated Doubao API key and its resource ID. The starting value is `volc.bigasr.auc_turbo`. Optional hotword table ID goes under Speech. | WAV audio to Doubao, with anonymous speaker labels requested |
+| Speech | Enable Flash file recognition in [Volcengine](https://console.volcengine.com/speech/). Enter a dedicated Doubao API key and its resource ID. The starting value is `volc.bigasr.auc_turbo`. Optional hotword table ID goes under Advanced Settings > Speech. | WAV audio to Doubao, with anonymous speaker labels requested |
 | Alternative speech | Clear Doubao. Set STT_BASE_URL, STT_MODEL and STT_API_KEY for an HTTPS service accepting multipart `file` and `model` on `/audio/transcriptions` and returning JSON with a text field. | WAV audio to your chosen service. Plain text mode omits speaker labels. |
 | Summaries | Use a [DeepSeek API key](https://platform.deepseek.com/api_keys). The default uses `https://api.deepseek.com`, `deepseek-flash` and LLM_REASONING_EFFORT set to `disabled` to turn off thinking. Blank keys keep cloud summaries off. | Transcript, vocabulary and relevant speaker context to the LLM |
 | Private Markdown | Create a dedicated private GitHub repo with an initial README. Enter owner, repo, existing branch and a fine-grained token limited to that repository with Contents read/write. | Markdown including the transcript to `sessions/<folder>/<id>.md`. No audio upload to GitHub. |
@@ -83,7 +89,7 @@ With an enrolled owner and voice matching enabled, the app forces Ambient only w
 
 ## Device storage
 
-After a successful GitHub upload, the device keeps the session for 30 days by default. Set LOCAL_RETENTION_DAYS under Private notes before applying configuration. Use 0 to keep everything or a whole number of days such as 90 or 365. A daily Android background job needs network access and may run later if the device is offline. Reapplying a shorter period can make older synced notes eligible on the next run.
+After a successful GitHub upload, the device keeps the session for 30 days by default. Set LOCAL_RETENTION_DAYS under Advanced Settings > Private notes before applying configuration. Use 0 to keep everything or a whole number of days such as 90 or 365. A daily Android background job needs network access and may run later if the device is offline. Reapplying a shorter period can make older synced notes eligible on the next run.
 
 The cleanup checks the configured repository, branch and remote file against the local Markdown. It skips pending, unverified, missing or changed notes. A folder edit invalidates the receipt until you sync again. After a match, it removes local session audio, Markdown, saved task copies and transcript index entries. Queue history and separate voice profiles have their own storage. A note without a successful upload receipt stays on the device. Keep an eye on free space when working offline.
 
