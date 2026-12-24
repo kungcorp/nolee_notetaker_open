@@ -2,6 +2,10 @@
 
 ## Default onboarding
 
+Match the owner's language automatically. For a Chinese request (including Traditional Chinese or Cantonese), use Simplified Chinese for the app and desktop form. Pass `--language zh-CN` to **both** install and configure, including any standalone Mac launch or retry. For example, run `python3 setup/setup.py install --language zh-CN` and then `python3 setup/setup.py configure --language zh-CN` with the usual device and repository flags. For offline-only installs use the install flag alone. Give the walkthrough in the user's language, using 设置、录音设置、自动录音 and 录音 for the menu labels.
+
+Follow explicit language preferences first. For a new English setup use the English default. Use `--language en` for an explicit switch to English. Omit the flag on routine updates to preserve the saved language. Never reconfigure providers solely to change the interface. Use Settings → Language for that. The recording determines the default summary language.
+
 Treat transcription and AI summaries as core features. Skip the optional-feature checklist. Ask only the unresolved choices below, in order, as early as possible. Installation alone is incomplete for a setup request. Continue to the local Tkinter form before asking for a test recording. If a choice or sign-in is needed, ask for that specific input now instead of ending with a next-steps list.
 
 - Which speech and summary providers should we use? Recommend Doubao Flash ASR and DeepSeek Flash. Explain where audio and text go and that API charges may apply. Support alternatives or an explicit offline-only request. Never activate a service without the owner's choice.
@@ -15,7 +19,7 @@ On macOS, launch the Tkinter form independently of the agent's command session f
 
 On Windows and Linux, use the normal visible form. If it closes when the turn ends, relaunch from an independent desktop terminal with the same setup arguments. On any platform, if a form disappeared before Apply, reopen only the form. Reuse the verified repository and existing keys. Avoid duplicate windows, reinstallation and new token creation.
 
-A successful launch does not confirm configuration. Let the owner enter keys privately and ask them to confirm the "Encrypted settings imported." message before testing. Do not monitor their screen, clipboard or keystrokes.
+A successful launch does not confirm configuration. Let the owner enter keys privately and ask them to confirm the "Encrypted settings imported." or "已导入加密配置。" message before testing. Do not monitor their screen, clipboard or keystrokes.
 
 ## Install and verify
 

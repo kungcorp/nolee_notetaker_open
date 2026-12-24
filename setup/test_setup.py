@@ -65,7 +65,22 @@ class SetupTests(unittest.TestCase):
         with patch("sys.argv", ["setup.py", "configure", "--repo", "owner/notes", "--branch", "trunk"]), \
              patch.object(s, "select", return_value="device"), patch.object(s, "wizard") as wizard:
             s.main()
-            wizard.assert_called_once_with("device", "owner/notes", "trunk")
+            wizard.assert_called_once_with("device", "owner/notes", "trunk", None)
+
+    def test_chinese_configuration(self):
+        with patch("sys.argv", ["setup.py", "configure", "--language", "zh-CN"]), \
+             patch.object(s, "select", return_value="device"), patch.object(s, "wizard") as wizard:
+            s.main()
+            wizard.assert_called_once_with("device", None, None, "zh-CN")
+
+    def test_language_is_separate_from_credentials(self):
+        with patch.object(s, "adb") as adb:
+            s.request_language("device", "zh-CN")
+            self.assertIn("files/language.import", adb.call_args.args[-1])
+            self.assertEqual(adb.call_args.kwargs, {"target": "device", "data": b"zh-CN"})
+            with self.assertRaises(ValueError):
+                s.request_language("device", "invalid")
+            adb.assert_called_once()
 
     def test_offline(self):
         with patch.object(s.request, "build_opener") as opener:

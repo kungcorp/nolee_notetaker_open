@@ -12,6 +12,8 @@ from urllib import request, error, parse
 import uuid
 import wave
 
+from setup_i18n import translator
+
 ROOT = Path(__file__).resolve().parents[1]
 PKG = "ai.nolee.notetaker.open.debug"
 TEST_PKG = "ai.nolee.notetaker.open.onboarding.debug"
@@ -71,7 +73,15 @@ def require_private(cfg):
             raise ValueError("Use a private GitHub repository for notes.")
 
 
-def deploy(device, cfg):
+def request_language(device, language):
+    if language not in ("en", "zh-CN"):
+        raise ValueError("Unsupported interface language")
+    adb("shell", "-T", "run-as " + PKG + " sh -c 'umask 077 && mkdir -p files && "
+        "cat > files/language.tmp && mv files/language.tmp files/language.import'",
+        data=language.encode("ascii"), target=device)
+
+
+def deploy(device, cfg, language=None):
     validate(cfg)
     require_private(cfg)
     def shell(command, data=None):
@@ -79,6 +89,8 @@ def deploy(device, cfg):
     run = "run-as " + PKG + " "
     shell("am force-stop " + PKG)
     try:
+        if language:
+            request_language(device, language)
         shell(run + "sh -c 'umask 077 && mkdir -p files && rm -f files/setup.status && "
               "cat > files/providers.tmp && mv files/providers.tmp files/providers.import'",
               json.dumps(cfg).encode())
@@ -192,7 +204,8 @@ ADVANCED = {
 
 
 class SetupForm:
-    def __init__(self, root, repo=None, branch=None):
+    def __init__(self, root, repo=None, branch=None, language=None):
+        tr = translator(language)
         import tkinter as tk
         from tkinter import ttk
         import webbrowser
@@ -224,33 +237,33 @@ class SetupForm:
 
         def field(parent, row, key, label):
             parent.columnconfigure(1, weight=1)
-            self.labels[key] = ttk.Label(parent, text=label)
+            self.labels[key] = ttk.Label(parent, text=tr(label))
             self.labels[key].grid(row=row, column=0, sticky="w", padx=(0, 10))
             if key == "NOLEE_TALK_ENABLED":
-                entry = ttk.Combobox(parent, textvariable=v[key], values=("true", "false"), state="readonly")
+                entry = ttk.Checkbutton(parent, variable=v[key], onvalue="true", offvalue="false")
             else:
                 secret = any(word in key for word in ("KEY", "TOKEN", "SECRET"))
                 entry = ttk.Entry(parent, textvariable=v[key], width=30, show="*" if secret else "")
             entry.grid(row=row, column=1, sticky="ew", pady=5)
             self.entries[key] = entry
             if key in KEY_LINKS:
-                link = ttk.Button(parent, text="Create token" if key == "GITHUB_TOKEN" else "Create key",
+                link = ttk.Button(parent, text=tr("Create token") if key == "GITHUB_TOKEN" else tr("Create key"),
                                   command=lambda: open_link(key))
                 link.grid(row=row, column=2, padx=(8, 0))
                 self.links[key] = link
 
         def hint(parent, text):
-            ttk.Label(parent, text=text, wraplength=495, justify="left").pack(anchor="w", pady=5)
+            ttk.Label(parent, text=tr(text), wraplength=495, justify="left").pack(anchor="w", pady=5)
 
-        ai = ttk.LabelFrame(basic, text="Transcription and summaries", padding=10)
+        ai = ttk.LabelFrame(basic, text=tr("Transcription and summaries"), padding=10)
         ai.pack(fill="x")
         field(ai, 0, "DOUBAO_API_KEY", "Doubao API key")
         field(ai, 1, "LLM_API_KEY", "DeepSeek API key")
         destination = ttk.Label(ai, wraplength=465)
         destination.grid(row=2, column=0, columnspan=3, sticky="w", pady=(4, 0))
 
-        self.github = github = ttk.LabelFrame(basic, text="Private notes", padding=10)
-        sync_toggle = ttk.Checkbutton(basic, text="Sync notes to a private GitHub repository", variable=self.sync)
+        self.github = github = ttk.LabelFrame(basic, text=tr("Private notes"), padding=10)
+        sync_toggle = ttk.Checkbutton(basic, text=tr("Sync notes to a private GitHub repository"), variable=self.sync)
         sync_toggle.pack(anchor="w", pady=(14, 5))
         target = ttk.Label(github, wraplength=465)
         target.grid(row=0, column=0, columnspan=3, sticky="w")
@@ -259,10 +272,10 @@ class SetupForm:
         instructions.grid(row=2, column=0, columnspan=3, sticky="w")
         footer = ttk.Frame(basic)
         footer.pack(fill="x")
-        ttk.Button(footer, text="Advanced Settings", command=self.show_advanced).pack(anchor="w", pady=6)
+        ttk.Button(footer, text=tr("Advanced Settings"), command=self.show_advanced).pack(anchor="w", pady=6)
         hint(footer, "Stop recording before applying. This replaces all settings and may upload pending recordings.")
 
-        ttk.Label(advanced, text="Advanced Settings").pack(anchor="w", pady=(0, 8))
+        ttk.Label(advanced, text=tr("Advanced Settings")).pack(anchor="w", pady=(0, 8))
         tabs = ttk.Notebook(advanced)
         tabs.pack(fill="both", expand=True)
         tips = {
@@ -274,24 +287,25 @@ class SetupForm:
         }
         for name, fields in ADVANCED.items():
             page = ttk.Frame(tabs, padding=10)
-            tabs.add(page, text=name)
+            tabs.add(page, text=tr(name))
             for i, (key, label) in enumerate(fields):
                 field(page, i, key, label)
-            ttk.Label(page, text=tips[name], wraplength=445).grid(row=len(fields), column=0, columnspan=3, sticky="w", pady=8)
-        ttk.Button(advanced, text="Back to setup", command=self.show_basic).pack(anchor="w", pady=(10, 0))
+            ttk.Label(page, text=tr(tips[name]), wraplength=445).grid(row=len(fields), column=0, columnspan=3, sticky="w", pady=8)
+        ttk.Button(advanced, text=tr("Back to setup"), command=self.show_basic).pack(anchor="w", pady=(10, 0))
 
         def refresh(*_):
             custom = v["LLM_BASE_URL"].get().strip().rstrip("/") != DEFAULTS["LLM_BASE_URL"]
             self.labels["LLM_API_KEY"].configure(
-                text="Summary API key" if custom else "DeepSeek API key")
+                text=tr("Summary API key") if custom else tr("DeepSeek API key"))
             link = self.links["LLM_API_KEY"]
             if custom:
                 link.grid_remove()
             else:
                 link.grid()
-            speech = v["STT_BASE_URL"].get().strip() if v["STT_API_KEY"].get() else "Doubao"
+            speech = v["STT_BASE_URL"].get().strip() if v["STT_API_KEY"].get() else tr("Doubao")
             summary = v["LLM_BASE_URL"].get().strip() if custom else "DeepSeek"
-            destination.configure(text=f"{speech} transcribes audio. {summary} summarizes transcripts.")
+            destination.configure(text=tr("{speech} transcribes audio. {summary} summarizes transcripts.").format(
+                speech=speech, summary=summary))
             if self.sync.get():
                 github.pack(fill="x", after=sync_toggle)
             else:
@@ -300,11 +314,11 @@ class SetupForm:
             ready = valid_destination(owner, name)
             self.links["GITHUB_TOKEN"].state(["!disabled" if ready else "disabled"])
             target.configure(text=f"{owner}/{name}  /  {ref}" if ready else
-                             "Choose your repository in Advanced Settings > Private notes.")
-            instructions.configure(text=(
-                f'On GitHub, choose "Only select repositories" and select {owner}/{name}. '
+                             tr("Choose your repository in Advanced Settings > Private notes."))
+            instructions.configure(text=tr(
+                'On GitHub, choose "Only select repositories" and select {owner}/{name}. '
                 'Check Contents is Read and write, review expiration, then generate and paste the token here.'
-            ) if ready else "")
+            ).format(owner=owner, name=name) if ready else "")
 
         for key in ("GITHUB_OWNER", "GITHUB_REPO"):
             v[key].trace_add("write", lambda *_: v["GITHUB_TOKEN"].set(""))
@@ -336,13 +350,14 @@ class SetupForm:
         return cfg
 
 
-def wizard(device, repo=None, branch=None):
+def wizard(device, repo=None, branch=None, language=None):
+    tr = translator(language)
     import tkinter as tk
     from tkinter import ttk, messagebox
     root = tk.Tk()
-    root.title("Nolee Notetaker")
+    root.title(tr("Nolee Notetaker"))
     root.minsize(550, 360)
-    form = SetupForm(root, repo, branch)
+    form = SetupForm(root, repo, branch, language)
 
     def act(test):
         try:
@@ -352,25 +367,25 @@ def wizard(device, repo=None, branch=None):
             cfg["NOLEE_TALK_ENABLED"] = cfg["NOLEE_TALK_ENABLED"].lower() == "true"
             validate(cfg)
             if not test and not ((cfg["DOUBAO_API_KEY"] or cfg["STT_API_KEY"]) and cfg["LLM_API_KEY"]):
-                if not messagebox.askyesno("Incomplete AI setup", "Transcription and summaries need both a speech key and a summary key. Continue with limited features?"):
+                if not messagebox.askyesno(tr("Incomplete AI setup"), tr("Transcription and summaries need both a speech key and a summary key. Continue with limited features?")):
                     return
             if test:
-                if messagebox.askyesno("Provider checks", "Send sample text, silence and/or a repository metadata request to configured services? Charges may apply."):
-                    messagebox.showinfo("Results", "\n".join(checks(cfg)) or "Local only. No probes selected.")
-            elif messagebox.askyesno("Replace configuration", "Restart Notetaker and replace all provider settings? Future recordings and pending work can go to enabled providers."):
-                deploy(device, cfg)
-                messagebox.showinfo("Nolee Notetaker", "Encrypted settings imported.")
+                if messagebox.askyesno(tr("Provider checks"), tr("Send sample text, silence and/or a repository metadata request to configured services? Charges may apply.")):
+                    messagebox.showinfo(tr("Results"), "\n".join(map(tr, checks(cfg))) or tr("Local only. No probes selected."))
+            elif messagebox.askyesno(tr("Replace configuration"), tr("Restart Notetaker and replace all provider settings? Future recordings and pending work can go to enabled providers.")):
+                deploy(device, cfg, language)
+                messagebox.showinfo(tr("Nolee Notetaker"), tr("Encrypted settings imported."))
                 root.destroy()
         except error.HTTPError as exc:
-            messagebox.showerror("Provider check", "HTTP " + str(exc.code))
+            messagebox.showerror(tr("Provider check"), "HTTP " + str(exc.code))
         except (ValueError, RuntimeError) as exc:
-            messagebox.showerror("Setup", str(exc) if str(exc).startswith(("Complete ", "Use ", "Talk ", "Import ", "ADB ")) else "Check provider settings.")
+            messagebox.showerror(tr("Setup"), tr(str(exc)) if str(exc).startswith(("Complete ", "Use ", "Talk ", "Import ", "ADB ")) else tr("Check provider settings."))
         except Exception:
-            messagebox.showerror("Setup", "Check USB, network and provider settings. Import status unknown.")
+            messagebox.showerror(tr("Setup"), tr("Check USB, network and provider settings. Import status unknown."))
     actions = ttk.Frame(form.basic)
     actions.pack(fill="x")
-    ttk.Button(actions, text="Test selected providers", command=lambda: act(True)).pack(side="left", padx=12, pady=14)
-    ttk.Button(actions, text="Apply and restart", command=lambda: act(False)).pack(side="right", padx=12)
+    ttk.Button(actions, text=tr("Test selected providers"), command=lambda: act(True)).pack(side="left", padx=12, pady=14)
+    ttk.Button(actions, text=tr("Apply and restart"), command=lambda: act(False)).pack(side="right", padx=12)
     root.mainloop()
 
 
@@ -379,11 +394,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["check", "install", "configure", "export"])
     parser.add_argument("--onboarding-test", action="store_true", help="Use only the isolated onboarding build")
+    parser.add_argument("--language", choices=["en", "zh-CN"], help="Set the app and setup form language")
     parser.add_argument("--serial")
     parser.add_argument("--repo", help="Prefill OWNER/REPO for private sync")
     parser.add_argument("--branch", help="Default branch of the private notes repo")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.language and args.command not in ("install", "configure"):
+        parser.error("--language works with install or configure")
     if args.repo and (args.command != "configure" or not re.fullmatch(r"[\w-]+/[\w-][\w.-]*", args.repo, re.ASCII)):
         parser.error("Use configure --repo OWNER/REPO")
     if args.branch and not args.repo:
@@ -401,9 +419,11 @@ def main():
             raise RuntimeError("Build and setup targets differ. Match -PonboardingTest with --onboarding-test, or omit both.")
         if b"Success" not in adb("install", "-r", str(APK), target=device):
             raise RuntimeError("Installation failed. Check the debug signature.")
+        if args.language:
+            request_language(device, args.language)
         print("Installed", PKG)
     elif args.command == "configure":
-        wizard(device, args.repo, args.branch)
+        wizard(device, args.repo, args.branch, args.language)
     elif args.command == "export":
         if not args.out:
             parser.error("Provide --out PATH.tar")

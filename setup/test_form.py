@@ -18,6 +18,18 @@ class FormTests(unittest.TestCase):
         self.root.withdraw()
         self.addCleanup(self.root.destroy)
 
+    def test_chinese_form_preserves_provider_values(self):
+        form = s.SetupForm(self.root, language="zh-CN")
+        self.assertEqual(form.config(), s.DEFAULTS)
+        self.assertEqual(form.links["DOUBAO_API_KEY"].cget("text"), "创建密钥")
+        self.assertEqual(form.links["GITHUB_TOKEN"].cget("text"), "创建令牌")
+        self.assertEqual(form.labels["LLM_API_KEY"].cget("text"), "DeepSeek API 密钥")
+        form.show_advanced()
+        self.assertEqual(form.labels["DOUBAO_HOTWORD_ID"].cget("text"), "热词表 ID")
+        form.values["LLM_BASE_URL"].set("https://example.org")
+        self.assertEqual(form.labels["LLM_API_KEY"].cget("text"), "摘要服务 API 密钥")
+        self.assertEqual(s.translator("zh-CN")("Encrypted settings imported."), "已导入加密配置。")
+
     def test_basic_and_advanced(self):
         form = s.SetupForm(self.root)
         self.root.update_idletasks()

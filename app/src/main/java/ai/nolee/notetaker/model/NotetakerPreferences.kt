@@ -5,6 +5,7 @@ import ai.nolee.notetaker.UiLanguage
 import ai.nolee.notetaker.ui.FaceTheme
 import ai.nolee.notetaker.ProviderConfig
 import ai.nolee.notetaker.network.NoleeTalkClient
+import java.io.File
 
 object NotetakerPreferences {
     private const val PREFS = "nolee_notetaker_preferences"
@@ -17,6 +18,13 @@ object NotetakerPreferences {
     private const val WATCH_DARK = "watch_dark"
 
     fun loadLanguage(context: Context) {
+        // One-time setup override, independent of cloud settings and later in-app changes.
+        val request = File(context.filesDir, "language.import")
+        if (request.isFile) {
+            val requested = runCatching { request.readText().trim() }.getOrNull()
+            UiLanguage.entries.firstOrNull { it.tag == requested }?.let { setLanguage(context, it) }
+            request.delete()
+        }
         val tag = context.getSharedPreferences(PREFS,Context.MODE_PRIVATE).getString("language",null)
         RuntimeState.language.value = UiLanguage.entries.firstOrNull { it.tag == tag } ?: UiLanguage.ENGLISH
     }

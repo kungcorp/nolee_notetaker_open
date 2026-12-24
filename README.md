@@ -8,6 +8,10 @@ Record on a Nolee DevKit Ultra and keep the audio locally. The standard setup tr
 
 ## Local installation
 
+**中文安装** · 用中文向助手提出安装请求，助手会为手表和电脑上的设置窗口选择简体中文。手动安装时，请在 `install` 和 `configure` 命令后分别加上 `--language zh-CN`。之后可在手表的「设置 → 语言」中切换。摘要默认使用录音的主要语言。
+
+For Simplified Chinese, add `--language zh-CN` to both `install` and `configure`. Use `--language en` for English. Omitting the flag preserves the watch's saved preference and opens the setup window in English. Changing the watch language later does not require re-entering credentials.
+
 Use JDK 17, the Android SDK with platform 35, build tools and platform-tools, Python 3.10+ with Tk, and a USB data cable. Gradle downloads dependencies on first use. Allow USB debugging for your own computer. No provider keys or GitHub account are needed for recording or playback.
 
 ### macOS
