@@ -143,6 +143,24 @@ KEY_LINKS = {
     "TENCENT_SECRET_KEY": "https://console.cloud.tencent.com/cam/capi",
 }
 
+def valid_destination(owner, repo):
+    return bool(re.fullmatch(r"[A-Za-z0-9-]+", owner)
+                and re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", repo))
+
+
+def github_token_url(owner, repo):
+    """GitHub supports owner and permission templates, but repo selection stays in GitHub."""
+    if not valid_destination(owner, repo):
+        return None
+    params = {
+        "target_name": owner,
+        "name": f"Nolee Notetaker {repo[:17]} {uuid.uuid4().hex[:6]}",
+        "description": f"Sync private Markdown notes to {owner}/{repo} from Nolee Notetaker.",
+        "contents": "write",
+    }
+    return KEY_LINKS["GITHUB_TOKEN"] + "?" + parse.urlencode(params)
+
+
 ADVANCED = {
     "Speech": [
         ("DOUBAO_ASR_RESOURCE_ID", "Doubao resource ID"),
@@ -197,6 +215,13 @@ class SetupForm:
         self.entries = {}
         self.links = {}
 
+        def open_link(key):
+            url = KEY_LINKS[key]
+            if key == "GITHUB_TOKEN":
+                url = github_token_url(v["GITHUB_OWNER"].get().strip(), v["GITHUB_REPO"].get().strip())
+            if url:
+                webbrowser.open(url)
+
         def field(parent, row, key, label):
             parent.columnconfigure(1, weight=1)
             self.labels[key] = ttk.Label(parent, text=label)
@@ -210,7 +235,7 @@ class SetupForm:
             self.entries[key] = entry
             if key in KEY_LINKS:
                 link = ttk.Button(parent, text="Create token" if key == "GITHUB_TOKEN" else "Create key",
-                                  command=lambda: webbrowser.open(KEY_LINKS[key]))
+                                  command=lambda: open_link(key))
                 link.grid(row=row, column=2, padx=(8, 0))
                 self.links[key] = link
 
@@ -230,8 +255,8 @@ class SetupForm:
         target = ttk.Label(github, wraplength=465)
         target.grid(row=0, column=0, columnspan=3, sticky="w")
         field(github, 1, "GITHUB_TOKEN", "GitHub token")
-        ttk.Label(github, text="Select only this repository and grant Contents read and write.",
-                  wraplength=465).grid(row=2, column=0, columnspan=3, sticky="w")
+        instructions = ttk.Label(github, wraplength=465, justify="left")
+        instructions.grid(row=2, column=0, columnspan=3, sticky="w")
         footer = ttk.Frame(basic)
         footer.pack(fill="x")
         ttk.Button(footer, text="Advanced Settings", command=self.show_advanced).pack(anchor="w", pady=6)
@@ -272,9 +297,17 @@ class SetupForm:
             else:
                 github.pack_forget()
             owner, name, ref = (v["GITHUB_" + part].get().strip() for part in ("OWNER", "REPO", "BRANCH"))
-            target.configure(text=f"{owner}/{name}  /  {ref}" if owner and name else
+            ready = valid_destination(owner, name)
+            self.links["GITHUB_TOKEN"].state(["!disabled" if ready else "disabled"])
+            target.configure(text=f"{owner}/{name}  /  {ref}" if ready else
                              "Choose your repository in Advanced Settings > Private notes.")
+            instructions.configure(text=(
+                f'On GitHub, choose "Only select repositories" and select {owner}/{name}. '
+                'Check Contents is Read and write, review expiration, then generate and paste the token here.'
+            ) if ready else "")
 
+        for key in ("GITHUB_OWNER", "GITHUB_REPO"):
+            v[key].trace_add("write", lambda *_: v["GITHUB_TOKEN"].set(""))
         for name in ("LLM_BASE_URL", "STT_BASE_URL"):
             key = name.replace("BASE_URL", "API_KEY")
             v[name].trace_add("write", lambda *_, key=key: v[key].set(""))

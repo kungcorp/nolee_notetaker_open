@@ -1,5 +1,6 @@
 """Exercise the local wizard without touching devices, networks or real keys."""
 import unittest
+from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 import setup as s
 
@@ -65,6 +66,34 @@ class FormTests(unittest.TestCase):
             self.assertEqual(form.entries[name].cget("show"), "*")
             form.values[name].set("dummy")
             form.links[name].invoke()
-            browser.assert_called_with(url)
+            actual = browser.call_args.args[0]
+            if name == "GITHUB_TOKEN":
+                self.assertEqual(actual.split("?")[0], url)
+                params = parse_qs(urlsplit(actual).query)
+                self.assertEqual(set(params), {"target_name", "name", "description", "contents"})
+                self.assertEqual(params["target_name"], ["owner"])
+                self.assertEqual(params["contents"], ["write"])
+                self.assertIn("owner/notes", params["description"][0])
+                self.assertNotIn("dummy", actual)
+            else:
+                browser.assert_called_with(url)
             self.assertTrue(url.startswith("https://"))
             self.assertNotIn("dummy", url)
+
+    @patch("webbrowser.open")
+    def test_token_tracks_current_repo(self, browser):
+        form = s.SetupForm(self.root)
+        form.sync.set(True)
+        button = form.links["GITHUB_TOKEN"]
+        button.invoke()
+        browser.assert_not_called()
+        form.values["GITHUB_OWNER"].set("new-owner")
+        form.values["GITHUB_REPO"].set("my.notes")
+        form.values["GITHUB_TOKEN"].set("dummy")
+        form.values["GITHUB_REPO"].set("x" * 90)
+        self.assertEqual(form.values["GITHUB_TOKEN"].get(), "")
+        button.invoke()
+        params = parse_qs(urlsplit(browser.call_args.args[0]).query)
+        self.assertEqual(params["target_name"], ["new-owner"])
+        self.assertLessEqual(len(params["name"][0]), 40)
+        self.assertIsNone(s.github_token_url("owner", "notes&administration=write"))
