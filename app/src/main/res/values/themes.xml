@@ -1,0 +1,17 @@
+<resources>
+    <style name="Theme.NoleeNotetaker" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#FFFFFF</item>
+        <item name="android:navigationBarColor">#070707</item>
+        <item name="android:statusBarColor">#070707</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#070707</item>
+        <!-- Preserve Harness's centered orb until this process has a real GL/Compose frame.
+             On the watch a cold Notetaker start takes ~2.7 s; a blank preview window turned that
+             startup cost into a conspicuous black interruption. -->
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>
